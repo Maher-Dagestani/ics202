@@ -7,10 +7,10 @@ Test.class
 DS/SLLNode.class
 Player/Inventory.class
 DS/Pair.class
-game/Starter.class
 Main.class
-ui/InventoryPanel.class
 DS/Hashmap.class
+ui/InventoryPanel.class
+game/Starter.class
 game/Data.class
 DS/Hashmap$Mode.class
 Player/Mission$TYPE.class
@@ -29,6 +29,6 @@ DS/Queue$Node.class
 ui/TextField.class
 DS/Graph.class
 objects/Item.class
-utils/KeyHandler.class
 utils/KEYS.class
+utils/KeyHandler.class
 ui/UI.class
