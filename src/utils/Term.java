@@ -51,6 +51,7 @@ public class Term {
   public void close() {
     exitAlt();
     setCursorVisiblity(true);
+    System.exit(0);
   }
 
   //

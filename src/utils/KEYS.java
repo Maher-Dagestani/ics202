@@ -19,7 +19,8 @@ public enum KEYS {
   CUP(0x10008, "[1;5A"),
   CDOWN(0x10009, "[1;5B"),
   CRIGHT(0x1000A, "[1;5C"),
-  CLEFT(0x1000B, "[1;5D");
+  CLEFT(0x1000B, "[1;5D"),
+  CTRL_Q(17, null);
 
   private final int code;
   private final String seq;

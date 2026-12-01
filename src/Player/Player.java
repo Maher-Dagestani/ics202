@@ -11,7 +11,7 @@ public class Player {
   private Inventory inventory;
   private Queue<Mission> missions;
 
-  public Player(String name, CurrentRoom currentRoom, Queue missions, int moves) {
+  public Player(String name, CurrentRoom currentRoom, Queue<Mission> missions, int moves) {
     this.name = name;
     this.currentRoom = currentRoom;
     this.missions = new Queue<>();
@@ -21,11 +21,7 @@ public class Player {
   
   public CurrentRoom getCurrentRoom() { return currentRoom; }
   public Inventory getInventory() { return inventory; }
-  public Queue getMissions() { return missions; }
+  public Queue<Mission> getMissions() { return missions; }
   public void collectItem(Item item) { inventory.add(item); }
-
-  // public void move(Room room) {
-  //
-  // }
 
 }

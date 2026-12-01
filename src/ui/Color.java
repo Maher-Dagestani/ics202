@@ -3,6 +3,10 @@ package ui;
 public class Color {
     private int fr, fg, fb, br, bg, bb;
     private float fbrightness, bbrightness; // 0.0 = black, 1.0 = original, 2.0 = double brightness
+    
+    public Color(Color c) {
+      this(c.fr, c.fg, c.fb, c.br, c.bg, c.bb, c.fbrightness, c.bbrightness);
+    }
 
     public Color(int fr, int fg, int fb, int br, int bg, int bb, float fbrightness, float bbrightness) {
         this.fr = fr;
@@ -40,6 +44,11 @@ public class Color {
     
     public void setBgBrightness(float x) {
       this.bbrightness = x;
+    }
+
+    public void setBrightness(float x) {
+      setBgBrightness(x);
+      setFgBrightness(x);
     }
 
     private int applyBrightness(int channel, float brightness) {

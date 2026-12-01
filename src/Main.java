@@ -1,13 +1,32 @@
+import DS.Graph;
 import DS.Queue;
+import DS.SLL;
 import Player.Mission;
 import Player.Player;
 import game.Data;
 import game.Starter;
+import objects.ClosedDoor;
 import objects.CurrentRoom;
 import objects.Item;
 import ui.UI;
 
 public class Main {
+  public static void viewDoors(CurrentRoom currentRoom){
+    System.out.println("=== Open Doors ===");
+    SLL<Graph> open = currentRoom.seeOpenRooms();
+
+    for(int i = 0; i < open.size(); i++){
+        System.out.println((i + 1) + ". " + open.get(i));
+    }
+
+    System.out.println("\n=== Locked Doors ===");
+
+    SLL<ClosedDoor> closed = currentRoom.seeClosedRooms();
+
+    for(int i = 0; i < closed.size(); i++){
+        System.out.println((i + 1) + ". " + closed.get(i));
+    }
+}
 	public static void main(String[] args) throws Exception {
 
 
@@ -38,12 +57,23 @@ public class Main {
 		//this is the moves the player has
 		int moves = data.getMoves();
 
-    Player player = new Player("Mansour", currentRoom, missions, moves);
+    UI ui = new UI();
+    // String name = ui.getName();
+    // if (name == null) {
+    //   System.exit(0);
+    // }
+    Player player = new Player("name", currentRoom, missions, moves);
     player.collectItem(new Item("1", "Torch"));
     player.collectItem(new Item("2", "Key"));
     player.collectItem(new Item("3", "Torch 2"));
     player.collectItem(new Item("4", "Key 2"));
-    UI ui = new UI(player);
-    ui.loop();
-	}
+
+    ui.loop(player, currentRoom);
+    currentRoom.move(currentRoom.seeOpenRooms().get(0));
+    System.out.println(currentRoom.seeClosedRooms().get(0).getRoom().toString());
+    //
+    // currentRoom.move(currentRoom.seeOpenRooms().get(0));
+    // currentRoom.move(currentRoom.seeOpenRooms().get(1));
+    // viewDoors(currentRoom);
+  }
 }

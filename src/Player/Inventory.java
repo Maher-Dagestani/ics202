@@ -20,6 +20,15 @@ public class Inventory {
   }
 
   public SLL<Item> getItems() { return items; }
+  public boolean has(Item item) {
+    SLLNode<Item> node = items.getHead();
+    while (node != null) {
+      if (node.info.isEqual(item)) 
+        return true;
+      node = node.next;
+    }
+    return false;
+  }
 
   @Override
   public String toString() {
