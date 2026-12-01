@@ -59,6 +59,8 @@ public class UI {
         oldWinIdx = winIdx;
         winIdx = winIdx == 0 ? 1 : 0;
       } if (key == KEYS.CTRL_Q) {
+        setFocus(-1);
+        currentWidget.draw();
         popup.loop();
         int answer = popup.getAnswer();
         if (answer == 1){
@@ -114,10 +116,10 @@ public class UI {
 
   public void setFocus(int idx) {
     for (int i=0; i<this.widgets.length; i++) {
-      if (i == idx)
-        this.widgets[i].setFocus(true);
-      else 
+      if (i != idx || idx == -1)
         this.widgets[i].setFocus(false);
+      else 
+        this.widgets[i].setFocus(true);
     }
   }
   public void update(int k) {
