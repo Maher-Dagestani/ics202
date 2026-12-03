@@ -3,6 +3,7 @@ package game;
 import DS.Graph;
 import DS.Queue;
 import DS.SLL;
+import DS.SLLNode;
 import Player.Mission;
 import objects.ClosedDoor;
 import objects.CurrentRoom;
@@ -13,6 +14,7 @@ public class Starter{
 
 
 	SLL<Graph> rooms = new SLL<Graph>();
+	SLL<Item> items = new SLL<>();
 	Queue<Mission> missions = new Queue<Mission>();
 	Integer moves = null;
 	CurrentRoom  currentRoom = null;
@@ -77,6 +79,7 @@ try{
 			if(room == null){
 				throw new RuntimeException("in line " + line + " the room entered does not exist [" + room + "]");
 			}
+      items.addToTail(item);
 			room.addItem(item);
 		}
 		else if(token.equals("MISSION")){
@@ -92,8 +95,25 @@ try{
 
 
 			Mission.TYPE type = Mission.TYPE.valueOf(typeToken);
+      if (type == Mission.TYPE.COLLECT) {
+        Item item = null;
+        SLLNode<Item> node = items.getHead();
+        while (node != null) {
+          if (id.equals(node.info.getId())) {
+            System.out.println(id+" "+node.info.getId());
+            item = node.info;
+            break;
+          }
+          node = node.next;
+        }
+        if (item != null)
+          missions.enqueue(new Mission(type, id, item));
+        else 
+          throw new RuntimeException("No Item with id "+id+" in the file.");
+      } else {
+        missions.enqueue(new Mission(type, id));
+      }
 
-			missions.enqueue(new Mission(type, id));
 
 			}
 
@@ -152,7 +172,7 @@ try{
 	}
 
 	//now send the data
-	Data data = new Data(currentRoom, missions, moves);
+	Data data = new Data(currentRoom, missions, moves, items);
 	return data;
 }
 //to be safe

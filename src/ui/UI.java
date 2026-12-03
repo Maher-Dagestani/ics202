@@ -7,6 +7,7 @@ import DS.SLL;
 import DS.SLLNode;
 import Player.Player;
 import objects.CurrentRoom;
+import objects.Item;
 
 public class UI {
   private Term terminal;
@@ -16,6 +17,7 @@ public class UI {
   private int w, h;
   private Widget[] widgets;
   private int winIdx;
+  private SLL<Item> items;
 
   public UI() throws Exception {
     this.terminal = new Term();
@@ -27,14 +29,18 @@ public class UI {
     this.w = terminal.getWidth();
     this.h = terminal.getHeight();
     this.winColor = new Color("#d4d4d4", "#1e1e1e");
-    this.widgets = new Widget[2];
+    this.widgets = new Widget[4];
   }
-  public void loop(Player player, CurrentRoom currentRoom) throws Exception {
+  public void loop(Player player, CurrentRoom currentRoom, SLL<Item> items) throws Exception {
+    this.items = items;
+
     Rect rect = new Rect(0, 0, w, h);
     Window win = new Window(rect , winColor);
 
     this.widgets[0] = new InventoryPanel(this.terminal, player);
-    this.widgets[1] = new RoomsPanel(this.terminal, player, currentRoom);
+    this.widgets[1] = new RoomsPanel(this.terminal, this.kh, player, currentRoom);
+    this.widgets[2] = new RoomInfo(this.terminal, player, currentRoom);
+    this.widgets[3] = new MissionsPanel(this.terminal, player, items);
     Popup popup = new Popup(terminal, kh, "Are you sure you want to quit?", "Cancel", "Yes", Theme.FOCUSED, Theme.RED);
     int k = -1;
     win.drawBg();

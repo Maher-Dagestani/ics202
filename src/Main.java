@@ -11,22 +11,6 @@ import objects.Item;
 import ui.UI;
 
 public class Main {
-  public static void viewDoors(CurrentRoom currentRoom){
-    System.out.println("=== Open Doors ===");
-    SLL<Graph> open = currentRoom.seeOpenRooms();
-
-    for(int i = 0; i < open.size(); i++){
-        System.out.println((i + 1) + ". " + open.get(i));
-    }
-
-    System.out.println("\n=== Locked Doors ===");
-
-    SLL<ClosedDoor> closed = currentRoom.seeClosedRooms();
-
-    for(int i = 0; i < closed.size(); i++){
-        System.out.println((i + 1) + ". " + closed.get(i));
-    }
-}
 	public static void main(String[] args) throws Exception {
 
 
@@ -53,6 +37,7 @@ public class Main {
 		//this is a Queue that includes all the tasks the player has. i used your mession class
 		//dequeue and u get the messions from first to last
 		Queue<Mission> missions = data.getMissions();
+		SLL<Item> items = data.getItems();
 
 		//this is the moves the player has
 		int moves = data.getMoves();
@@ -63,12 +48,11 @@ public class Main {
     //   System.exit(0);
     // }
     Player player = new Player("name", currentRoom, missions, moves);
-    player.collectItem(new Item("1", "Torch"));
-    player.collectItem(new Item("2", "Key"));
-    player.collectItem(new Item("3", "Torch 2"));
-    player.collectItem(new Item("4", "Key 2"));
+    // for (int i = 1; i <= 24; i++) {
+      player.collectItem(new Item("K1", "Iron Key"));
+    // }
 
-    ui.loop(player, currentRoom);
+    ui.loop(player, currentRoom, items);
     currentRoom.move(currentRoom.seeOpenRooms().get(0));
     System.out.println(currentRoom.seeClosedRooms().get(0).getRoom().toString());
     //

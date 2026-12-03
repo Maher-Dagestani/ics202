@@ -8,6 +8,8 @@ public class Graph implements Comparable<Graph> {
 	private SLL<ClosedDoor> closedDoors = new SLL<ClosedDoor>();
 	private String roomName;
 	private SLL<Item> items = new SLL<Item>();
+  private Graph previousRoom;
+
 
 
 	public Graph(String roomName){
@@ -25,6 +27,7 @@ public class Graph implements Comparable<Graph> {
         public SLL<ClosedDoor> getClosedDoors(){
                 return this.closedDoors;
         }
+
 	public SLL<Item> seeItemsInRoom(){
 		return this.items;
 	}
@@ -38,6 +41,14 @@ public class Graph implements Comparable<Graph> {
 	public void addItem(Item item){
 		this.items.addToTail(item);
 	}
+
+  public Graph getPreviousRoom() {
+    return previousRoom;
+  }
+
+  public void setPreviousRoom(Graph room) {
+    this.previousRoom = room;
+  }
 	public void removeOpenDoor(Graph room){
 		this.openDoors.delete(room);
 	}

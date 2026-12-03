@@ -1,6 +1,8 @@
 package Player;
 
+import DS.Graph;
 import DS.Queue;
+import DS.Stack;
 import objects.CurrentRoom;
 import objects.Item;
 
@@ -14,7 +16,7 @@ public class Player {
   public Player(String name, CurrentRoom currentRoom, Queue<Mission> missions, int moves) {
     this.name = name;
     this.currentRoom = currentRoom;
-    this.missions = new Queue<>();
+    this.missions = missions;
     this.moves = moves;
     this.inventory = new Inventory();
   }
@@ -23,5 +25,7 @@ public class Player {
   public Inventory getInventory() { return inventory; }
   public Queue<Mission> getMissions() { return missions; }
   public void collectItem(Item item) { inventory.add(item); }
+  public int getMoves() { return moves; }
+  public void decreaseMoves() { moves--; }
 
 }

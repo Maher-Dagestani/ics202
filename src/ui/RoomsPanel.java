@@ -9,9 +9,12 @@ import objects.CurrentRoom;
 import objects.ClosedDoor;
 import objects.Item;
 import utils.KEYS;
+import utils.KeyHandler;
 import utils.Term;
 
 public class RoomsPanel implements Widget{
+  private Term terminal;
+  private KeyHandler kh;
   private Player player;
   private Inventory inventory;
   private Rect RoomsRect;
@@ -23,13 +26,15 @@ public class RoomsPanel implements Widget{
   private String currentRoomName;
   private int roomsAmount;
 
-  public RoomsPanel(Term terminal, Player player, CurrentRoom currentRoom) {
+  public RoomsPanel(Term terminal, KeyHandler kh, Player player, CurrentRoom currentRoom) {
+    this.terminal = terminal;
+    this.kh = kh;
     this.currentRoom = currentRoom;
-    this.w = Math.max(0, terminal.getWidth()*4/5);
+    this.w = terminal.getWidth()*4/10;
     this.h = terminal.getHeight();
     this.idx = 0;
     this.player = player;
-    this.RoomsRect = new Rect(w/4 , 0, w, h);
+    this.RoomsRect = new Rect(w*3/4 , 0, w, h);
     this.RoomsWin = new Window(this.RoomsRect, winColor);
     this.inventory = player.getInventory();
     this.focused = false;
@@ -44,9 +49,19 @@ public class RoomsPanel implements Widget{
     this.RoomsWin.drawBg();
     this.RoomsWin.refresh();
     int i;
-    for (i=0; i<roomsAmount; i++) {
-      drawBox(i);
+    int pageMax = (this.h-4)/4;
+    int currentPage = idx/ pageMax;
+    int pageAmount = (roomsAmount-1)/pageMax;
+    int itemsSt = currentPage*pageMax;
+    int itemsEnd = Math.min(itemsSt+pageMax, roomsAmount);
+    int y = 0;
+
+    for (i=itemsSt; i<itemsEnd; i++) {
+      drawBox(i, itemsSt);
     }
+    RoomsWin.print(String.valueOf(currentPage+1)+"/"+String.valueOf(pageAmount+1), (this.w-3)/2, this.h-2);
+    RoomsWin.refresh();
+
     // for (int j=0; j<closed.size(); j++) {
     //   Rect rect = new Rect(this.RoomsRect.x+2, this.RoomsRect.y+2+((i+j)*4), this.w-4, 3);
     //   Window win = new Window(rect, (j+i)==this.idx ? focusedItemColor : winColor);
@@ -74,23 +89,46 @@ public class RoomsPanel implements Widget{
       case KEYS.DOWN:
         idx = ++idx >= roomsAmount ? 0 : idx;
         break;
-      case KEYS.ENTER:
-        this.currentRoom.move(this.currentRoom.seeOpenRooms().get(idx));
-        idx = 0;
-        this.roomsAmount = currentRoom.seeOpenRooms().size() + currentRoom.seeClosedRooms().size();
+      case KEYS.ENTER: {
+        int openCount = currentRoom.seeOpenRooms().size();
+
+        if (idx < openCount) {
+          Graph target = currentRoom.seeOpenRooms().get(idx);
+          enterRoom(target);
+        } else {
+          ClosedDoor closed = currentRoom.seeClosedRooms().get(idx - openCount);
+          Graph target = closed.getRoom();
+          if (inventory.has(closed.getKey())) {
+            Popup popup = new Popup(terminal, kh, "Are you sure to open " + target.toString(), "No", "Yes", Theme.RED, Theme.GREEN);
+            this.setFocus(false);
+            this.draw();
+            popup.loop();
+            this.setFocus(true);
+            this.draw();
+            if (popup.getAnswer() == 1) {
+              currentRoom.openDoor(closed, inventory.getItems());
+              player.decreaseMoves();
+              inventory.delete(closed.getKey());
+            }
+          }
+        }
         break;
+      }
 
       default:
         break;
     }
   }
 
-  public void drawBox(int i) {
+  public void drawBox(int i, int itemsSt) {
+    int slot = i-itemsSt;
     int openN = this.currentRoom.seeOpenRooms().size();
     Color color = i==this.idx ? focusedItemColor : winColor;
+    Graph room;
     String door;
     if (i >= openN) {
-      door = currentRoom.seeClosedRooms().get(i-openN).toString();
+      room = currentRoom.seeClosedRooms().get(i-openN).getRoom();
+      door = room.toString();
       color = new Color(Theme.RED);
       if (inventory.has(currentRoom.seeClosedRooms().get(i-openN).getKey()))
         color = new Color(Theme.YELLOW);
@@ -98,12 +136,20 @@ public class RoomsPanel implements Widget{
         color.setBrightness(0.6f);
     }
     else {
-      door = currentRoom.seeOpenRooms().get(i).toString();
+      room = currentRoom.seeOpenRooms().get(i);
+      door = room.toString();
     }   
-    Rect rect = new Rect(this.RoomsRect.x+2, this.RoomsRect.y+2+(i*4), this.w-4, 3);
+    int x = (this.w - door.length())/2-2;
+    Rect rect = new Rect(this.RoomsRect.x+2, this.RoomsRect.y+2+(slot*4), this.w-4, 3);
     Window win = new Window(rect, color);
     win.drawBg();
-    win.print(door, (this.w - door.length())/2-2, 1);
+    if (room.equals(currentRoom.getPreviousRoom())) {
+      x = (this.w - door.length() - 15)/2-2;
+      color.setFgBrightness(0.3f);
+      win.print("(Previous Room)", x+door.length()+1, 1, color);
+      color.setFgBrightness(1.0f);
+    }
+    win.print(door, x, 1);
     win.refresh();
   }
   
@@ -117,5 +163,12 @@ public class RoomsPanel implements Widget{
       this.winColor.setBrightness(0.6f);
       this.focusedItemColor.setBrightness(0.6f);
     }
+  }
+
+  private void enterRoom(Graph target) {
+    currentRoom.move(target);
+    player.decreaseMoves();
+    idx = 0;
+    roomsAmount = currentRoom.seeOpenRooms().size() + currentRoom.seeClosedRooms().size();
   }
 }

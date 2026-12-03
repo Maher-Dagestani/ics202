@@ -5,7 +5,7 @@ import DS.SLL;
 
 public class CurrentRoom{
 Graph currentRoom;
-
+Graph prevRoom;
 
 
 /*
@@ -90,18 +90,24 @@ public SLL<Graph> seeOpenRooms(){
 	return this.currentRoom.getOpenDoors();
 }
 
-
 public SLL<ClosedDoor> seeClosedRooms(){
         return this.currentRoom.getClosedDoors();
 }
 
-public void move(Graph room){
-	if(currentRoom.getOpenDoors().find(room)){
-		currentRoom = room;
-	}
-	else{
-		throw new RuntimeException("room does not exist!");
-	}
+public void move(Graph room) {
+    if (!currentRoom.getOpenDoors().find(room)) {
+        throw new RuntimeException("room does not exist!");
+    }
+    prevRoom = currentRoom;
+    currentRoom = room;
+
+    if (room.getPreviousRoom() == null) {
+        room.setPreviousRoom(prevRoom);
+    }
+}
+
+public Graph getPreviousRoom() {
+    return currentRoom.getPreviousRoom();
 }
 
 

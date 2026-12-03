@@ -14,16 +14,16 @@ public class Stack<T>{
   }
 
   private Node<T> top;
-  //    private int count;
+     private int count;
 
   public Stack() {
     this.top = null;
-    //        this.count = 0;
+    this.count = 0;
   }
 
   public void push(T element) {
     top = new Node<>(element, top);
-    //        count++;
+    count++;
   }
 
   public T pop() {
@@ -32,7 +32,7 @@ public class Stack<T>{
     }
     T element = top.data;
     top = top.next;
-    //        count--;
+    count--;
     return element;
   }
 
@@ -49,6 +49,6 @@ public class Stack<T>{
   }
 
   public int size() {
-    return 0; //count;
+    return count; //count;
   }
 }

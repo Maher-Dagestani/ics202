@@ -2,53 +2,48 @@ package DS;
 
 
 public class Queue<T> {
-    private static class Node<T> {
-        private T data;
-        private Node<T> next;
+  int size = 0;
 
-        Node(T data) {
-            this.data = data;
-            this.next = null;
-        }
+  private QNode<T> front;
+  private QNode<T> rear;
+
+
+  public void enqueue(T element) {
+    QNode<T> newNode = new QNode<>(element);
+    if (isEmpty()) {
+      front = newNode;
+    } else {
+      rear.next = newNode;
     }
-
-    private Node<T> front;
-    private Node<T> rear;
-
-
-    public void enqueue(T element) {
-        Node<T> newNode = new Node<>(element);
-        if (isEmpty()) {
-            front = newNode;
-        } else {
-            rear.next = newNode;
-        }
-        rear = newNode;
+    rear = newNode;
+    size++;
 
 
+  }
+
+  public QNode<T> getFront() { return this.front; }
+  public T dequeue() {
+    if (isEmpty()) {
+      return null;
     }
-
-    public T dequeue() {
-        if (isEmpty()) {
-            return null;
-        }
-        T element = front.data;
-        front = front.next;
-        if (front == null) {
-            rear = null;
-        }
-        return element;
+    T element = front.data;
+    front = front.next;
+    if (front == null) {
+      rear = null;
     }
+    size--;
+    return element;
+  }
 
-    public T peek() {
-        if (isEmpty()) {
-            return null;
-        }
-        return front.data;
+  public T peek() {
+    if (isEmpty()) {
+      return null;
     }
+    return front.data;
+  }
 
-    public boolean isEmpty() {
-        return front == null;
-    }
+  public boolean isEmpty() {
+    return front == null;
+  }
 
 }

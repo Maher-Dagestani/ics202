@@ -79,19 +79,13 @@ public class Popup{
 
   public int update(int k) {
     KEYS key = KEYS.fromCode(k);
-
-    switch (key) {
-      case KEYS.RIGHT:
-      case KEYS.LEFT:
-        selectedBtn = selectedBtn == 0 ? 1 : 0;
-        break;
-      case KEYS.ENTER:
+    if (key == KEYS.RIGHT || key == KEYS.LEFT)
+      selectedBtn = selectedBtn == 0 ? 1 : 0;
+    else if (key == KEYS.ENTER)
         return -1;
-      case KEYS.ESC:
-        selectedBtn = -1;
-        return -1;
-      default:
-        break;
+    else if (key == KEYS.ESC) {
+      selectedBtn = -1;
+      return -1;
     }
     return -2;
   }

@@ -6,6 +6,7 @@ import objects.Item;
 
 public class Inventory {
   private SLL<Item> items;
+  private int size;
 
   public Inventory() {
     this.items = new SLL<>();
@@ -13,11 +14,15 @@ public class Inventory {
 
   public void add(Item item) {
     items.addToTail(item);
+    size++;
   }
 
   public boolean delete(Item item) {
+    size--;
     return items.delete(item);
   }
+
+  public int getSize() { return size; }
 
   public SLL<Item> getItems() { return items; }
   public boolean has(Item item) {

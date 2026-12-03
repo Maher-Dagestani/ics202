@@ -115,14 +115,14 @@ public class SLL<T extends Comparable<T>> {
   @Override
   public String toString() {
     if(isEmpty())
-      return "[ ]";
-    String str = "[ ";
+      return "";
+    String str = "";
     SLLNode<T> tmp = head;
     while(tmp != null){
       str += tmp.info + "  ";
       tmp = tmp.next;
     }
-    return str+"]";
+    return str;
   }
 
   public boolean find(T e) {       //;
@@ -168,6 +168,15 @@ public class SLL<T extends Comparable<T>> {
       if (i == idx) return temp.info;
       temp = temp.next;
       i++;
+    }
+    return null;
+  }
+
+  public T get(T obj) {
+    SLLNode<T> temp = head;
+    while (temp.next != null) {
+      if (temp.equals(obj)) return temp.info;
+      temp = temp.next;
     }
     return null;
   }

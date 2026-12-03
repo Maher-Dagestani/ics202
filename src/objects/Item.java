@@ -28,7 +28,7 @@ public class Item implements Comparable<Item> {
 
   @Override
   public boolean equals(Object obj){
-    return this.name.equals(((Item) obj).name);
+    return this.id.equals(((Item) obj).id);
   }
 
   @Override
