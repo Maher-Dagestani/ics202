@@ -5,8 +5,10 @@ javac -cp "lib/*" -d out $(find src -name "*.java")
 java -cp "out:lib/*" Main
 
 On windows:
-javac -cp "lib\*" -d out @sources.txt
-java -Djline.terminal=jansi -cp "out;lib\*" Main
 
+using intellij, if didn't work use the commands below
 
-or run run.bat
+javac --source-path src -cp "lib/*;:lib/*" -d out src/Main.java; java -cp "out;lib/*;:out:lib/*" Main
+
+or
+open file run.bat
