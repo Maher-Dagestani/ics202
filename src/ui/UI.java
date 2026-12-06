@@ -4,6 +4,9 @@ import utils.KeyHandler;
 import utils.FileHandler;
 import utils.Term;
 import utils.KEYS;
+
+import java.io.IOException;
+
 import DS.SLL;
 import DS.SLLNode;
 import Player.Player;
@@ -46,11 +49,11 @@ public class UI {
     this.widgets[2] = new RoomInfo(this.terminal, player, currentRoom);
     this.widgets[3] = new MissionsPanel(this.terminal, player, items);
     LeaderboardPanel lbp = new LeaderboardPanel(terminal, kh, player, this.leaderboard);
-    Popup popup = new Popup(terminal, kh, "Are you sure you want to quit?", "Cancel", "Yes", Theme.FOCUSED, Theme.RED);
     int k = -1;
     win.drawBg();
     win.refresh();
     boolean running = true;
+    boolean isWin = false;
     this.drawAll();
     while (running) {
       Widget currentWidget = this.widgets[winIdx];
@@ -72,22 +75,13 @@ public class UI {
         drawAll();
         esc_popup.loop();
         if (esc_popup.getAnswer() == 0) {
-          this.terminal.close();
-          return 0;
+          if (quit(currentWidget) != -1)
+            return 0;
         } else if (esc_popup.getAnswer() == 1) {
           return 1;
         }
       } else if (key == KEYS.CTRL_Q) {
-        setFocus(-1);
-        currentWidget.draw();
-        popup.loop();
-        int answer = popup.getAnswer();
-        if (answer == 1){
-          this.terminal.close();
-          break;
-        } else {
-          drawAll();
-        }
+        quit(currentWidget);
       } else if (k == 'l') {
         setFocus(-1);
         currentWidget.draw();
@@ -112,14 +106,23 @@ public class UI {
       } else
         currentWidget.update(k);
 
-      if (player.getMoves() <= 0 || player.getCurrentRoom().equals(player.getExit())) {
+      if (player.getMoves() <= 0) {
         running = false;
+        isWin = false;
+        leaderboard.addPlayer(player.getName(), player.getMoves());
+      } else if (player.getCurrentRoom().equals(player.getExit())) {
+        running = false;
+        isWin = true;
         leaderboard.addPlayer(player.getName(), player.getMoves());
       }
 
     }
     this.terminal.close();
     return -1;
+  }
+
+  public void endGame(boolean state) {
+    while 
   }
 
   public String getFilename() throws Exception {
@@ -189,6 +192,21 @@ public class UI {
     return null;
   }
 
+  public int quit(Widget currentWidget) throws IOException {
+    Popup popup = new Popup(terminal, kh, "Are you sure you want to quit?", "Cancel", "Yes", Theme.FOCUSED, Theme.RED);
+    setFocus(-1);
+    currentWidget.draw();
+    popup.loop();
+    int answer = popup.getAnswer();
+    if (answer == 1){
+      // return -1;
+      this.terminal.close();
+    } else {
+      drawAll();
+      return -1;
+    }
+    return -2;
+  }
   public void drawAll() {
     for (int i=0; i<this.widgets.length; i++) {
       this.widgets[i].draw();

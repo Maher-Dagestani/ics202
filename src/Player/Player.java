@@ -40,9 +40,11 @@ public class Player {
   public Stack<Action> getActions() { return this.actions; }
   private void undoMission() { missions.addToHead(static_missions.get(static_missions.getSize()-missions.getSize()-1)); }
   public boolean MissionsHas(Item item) {
+    if (item == null || item.getId() == null) return false;
+
     QNode<Mission> q = this.missions.getFront();
     while (q != null) {
-      if (q.data.getId().equals(item.getId()))
+      if (q.data != null && item.getId().equals(q.data.getId()))
         return true;
       q = q.next;
     }

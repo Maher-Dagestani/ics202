@@ -99,7 +99,7 @@ public class ItemsPanel {
       case KEYS.ENTER:
         if (items.size() > 0) {
           Mission mission = player.getMissions().getFront().data;
-          if (mission.getItem().equals(items.get(idx)) || !player.MissionsHas(items.get(idx))) {
+          if (mission.getItem().getId().equals(items.get(idx).getId()) || !player.MissionsHas(items.get(idx))) {
             Popup popup = new Popup(terminal, kh, "Are you sure to collect ("+items.get(idx).getName()+") ?", "No", "Yes", new Color(Theme.RED), new Color(Theme.GREEN));
             try {
               setFocus(false);
@@ -110,8 +110,10 @@ public class ItemsPanel {
               if (popup.getAnswer() == 1) {
                 player.addAction(new Action(Action.TYPE.COLLECT, currentRoom, items.get(idx)));
                 player.collectItem(items.get(idx));
+                if (player.MissionsHas(items.get(idx))) {
+                  player.getMissions().dequeue();
+                }
                 currentRoom.SeeRoom().takeItem(items.get(idx));
-                player.getMissions().dequeue();
                 return -1;
               }
             } catch (IOException e) {
@@ -134,6 +136,7 @@ public class ItemsPanel {
             }
           }
         }
+        break;
       default:
         break;
     }
