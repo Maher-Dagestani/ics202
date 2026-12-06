@@ -94,7 +94,10 @@ public class Graph implements Comparable<Graph> {
 		}
 	}
 
-
+  // @Override 
+  // public boolean equals(Graph other) {
+  //   return this.roomName.equals(other.roomName);
+  // }
 	@Override
 	public int compareTo(Graph other){
 		return this.roomName.compareTo(other.roomName);

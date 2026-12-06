@@ -74,7 +74,6 @@ try{
 		else if(token.equals("ITEM")){
 			//this creates an new item using id and name
 			Item item = new Item(f.next(), f.next());
-
 			Graph room = findRoom(f.next());
 			if(room == null){
 				throw new RuntimeException("in line " + line + " the room entered does not exist [" + room + "]");
@@ -100,7 +99,7 @@ try{
         SLLNode<Item> node = items.getHead();
         while (node != null) {
           if (id.equals(node.info.getId())) {
-            System.out.println(id+" "+node.info.getId());
+            // System.out.println(id+" "+node.info.getId());
             item = node.info;
             break;
           }
@@ -143,18 +142,13 @@ try{
 			}
                	}
 
-                else if(token.equals("EXIT")){
-			Graph room = findRoom(f.next());
-                        if (room == null){
-                                throw new RuntimeException("error on line "+ line + "room: " + room + "does not exist bro!");
-                        }
-			exit = room; //used later to check that exit exists
-                         Mission.TYPE type = Mission.TYPE.valueOf("REACH");
-                         Mission exitMission = new Mission(type, room.toString());
-			if(exitMission.isEqual(missions.peek()) == false){
-				missions.enqueue(exitMission);
-			}
-                }
+    else if(token.equals("EXIT")){
+      Graph room = findRoom(f.next());
+      if (room == null){
+        throw new RuntimeException("error on line " + line + ": exit room does not exist");
+      }
+      exit = room;
+    }
 		else{
 			throw new RuntimeException("in line " + line + ", " + token + " is not known command");
 		}
@@ -172,7 +166,7 @@ try{
 	}
 
 	//now send the data
-	Data data = new Data(currentRoom, missions, moves, items);
+	Data data = new Data(currentRoom, missions, moves, items, exit);
 	return data;
 }
 //to be safe

@@ -2,6 +2,7 @@ package DS;
 
 public class SLL<T extends Comparable<T>> {
   private SLLNode<T> head, tail;
+  private int size;
 
   public SLL() {
     head = tail = null;
@@ -26,6 +27,8 @@ public class SLL<T extends Comparable<T>> {
       head = newNode;
     }
 
+    size++;
+
   }
 
   public void addToTail(T e) {
@@ -41,6 +44,7 @@ public class SLL<T extends Comparable<T>> {
       tail =  newNode;
     }
 
+    size++;
   }
 
 
@@ -57,6 +61,7 @@ public class SLL<T extends Comparable<T>> {
     else
       head = head.next;
 
+    size--;
     return e;
   }
 
@@ -82,6 +87,7 @@ public class SLL<T extends Comparable<T>> {
       tail.next = null;
     }
 
+    size--;
     return el;
   }
 
@@ -108,7 +114,8 @@ public class SLL<T extends Comparable<T>> {
       if (tmp == tail) // if e  is in the last node;
       tail = prev;
     }
-
+    
+    size--;
     return true;
   }
 
@@ -153,6 +160,8 @@ public class SLL<T extends Comparable<T>> {
 
     return count;
   }
+
+  public int getSize() { return size; }
 
   //  Please write the methods here:
 

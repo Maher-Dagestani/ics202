@@ -20,7 +20,9 @@ public enum KEYS {
   CDOWN(0x10009, "[1;5B"),
   CRIGHT(0x1000A, "[1;5C"),
   CLEFT(0x1000B, "[1;5D"),
-  CTRL_Q(17, null);
+  STAB(0x1000C, "[Z"),
+  CTRL_Q(17, null),
+  CTRL_C(3, null);
 
   private final int code;
   private final String seq;

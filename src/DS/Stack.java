@@ -3,7 +3,7 @@ package DS;
 
 public class Stack<T>{
 
-  private static class Node<T> {
+  public static class Node<T> {
     private T data;
     private Node<T> next;
 

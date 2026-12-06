@@ -17,6 +17,9 @@ public class Popup{
   private Color winColor, rColor, lColor;
   private int selectedBtn;
 
+  public Popup(Term terminal, KeyHandler kh, String title, String text, Color color) {
+    this(terminal, kh, title, text, "", color, null);
+  }
   public Popup(Term terminal, KeyHandler kh, String title, String rText, String lText, Color rColor, Color lColor) {
     this.terminal = terminal;
     this.kh = kh;
@@ -60,6 +63,14 @@ public class Popup{
     win.drawBg();
     win.print(this.title, (this.rect.w-this.title.length())/2, 1);
     win.refresh();
+    if (lText.isEmpty()) {
+      int w = Math.max(rText.length(), rect.w/4);
+      Rect rect = new Rect((this.rect.w-w)/2, 4, w, 3);
+      win.drawBox(rect, new Color(Theme.FOCUSED));
+      win.print(rText, (this.rect.w-rText.length())/2, 5, new Color(Theme.FOCUSED));
+      win.refresh();
+      return;
+    }
     if (selectedBtn == 0) {
       rWin.drawBg();
       lWin.drawBox(new Rect(0, 0, this.lRect.w, this.lRect.h), this.winColor);

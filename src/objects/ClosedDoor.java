@@ -21,6 +21,7 @@ public Graph getRoom(){
 
 
 public Item getKey() { return key; }
+public void setKey(Item key) { this.key = key; }
 
 public Graph openDoor(SLL<Item> inventory){
 	for(int i = 0; i < inventory.size(); i++){

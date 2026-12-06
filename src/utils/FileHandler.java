@@ -17,7 +17,8 @@ import java.io.FileWriter;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Scanner;
-
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class FileHandler {
   private File file;
@@ -52,6 +53,10 @@ public class FileHandler {
   public String peek() { return tokens.peek(); }
   public boolean hasNext() { return !tokens.isEmpty(); }
   public boolean isFileEmpty() { return file.length() == 0; }
+  public static boolean isFileExist(String file) {
+    Path path = Path.of(file);
+    return Files.exists(path);
+  }
   public void write(String text, boolean append) {
     try {
       FileWriter writer = new FileWriter(this.filename, append);

@@ -20,7 +20,7 @@ public class Window {
         .append(this.rect.y+rect.y + i + 1).append(";")
         .append(this.rect.x+rect.x + 1).append("H")
         .append(c);
-      buf.append(" ".repeat(this.rect.w));
+      buf.append(" ".repeat(rect.w));
     }
     buf.append("\u001B[0m");
   }

@@ -2,6 +2,7 @@ package ui;
 
 public class Color {
     private int fr, fg, fb, br, bg, bb;
+    private String fhex, bhex;
     private float fbrightness, bbrightness; // 0.0 = black, 1.0 = original, 2.0 = double brightness
     
     public Color(Color c) {
@@ -32,6 +33,8 @@ public class Color {
         this.bb = Integer.parseInt(bhexColor.substring(5, 7), 16);
         this.fbrightness = fbrightness;
         this.bbrightness = bbrightness;
+        this.fhex = fhexColor;
+        this.bhex = bhexColor;
     }
 
     public Color(String fhexColor, String bhexColor) {
@@ -50,6 +53,21 @@ public class Color {
       setBgBrightness(x);
       setFgBrightness(x);
     }
+
+    public void setFg(String fhexColor) {
+      this.fr = Integer.parseInt(fhexColor.substring(1, 3), 16);
+      this.fg = Integer.parseInt(fhexColor.substring(3, 5), 16);
+      this.fb = Integer.parseInt(fhexColor.substring(5, 7), 16);
+    }
+
+    public void setBg(String bhexColor) {
+      this.br = Integer.parseInt(bhexColor.substring(1, 3), 16);
+      this.bg = Integer.parseInt(bhexColor.substring(3, 5), 16);
+      this.bb = Integer.parseInt(bhexColor.substring(5, 7), 16);
+    }
+
+    public String getFgHex() { return fhex; }
+    public String getBgHex() { return bhex; }
 
     private int applyBrightness(int channel, float brightness) {
         return Math.min(255, Math.max(0, (int)(channel * brightness)));

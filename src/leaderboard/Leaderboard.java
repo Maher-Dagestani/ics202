@@ -6,11 +6,14 @@ import utils.FileHandler;
 
 public class Leaderboard {
   private SLL<LeaderboardPlayer> leaderboardList;
-  FileHandler leaderboard;
+  private FileHandler leaderboard;
+  private String filename = "leaderboard.txt";
 
   public Leaderboard() {
     this.leaderboard = new FileHandler("leaderboard.txt");
     this.leaderboardList = new SLL<>();
+    if (!FileHandler.isFileExist(filename)) 
+      this.leaderboard.write("", false);
     
     if (leaderboard.isFileEmpty()) return;
 
@@ -27,7 +30,7 @@ public class Leaderboard {
     leaderboardList.sort();
   }
   
-  public SLL getLeaderboard() { return leaderboardList; }
+  public SLL<LeaderboardPlayer> getLeaderboard() { return leaderboardList; }
 
   public LeaderboardPlayer getPlayer(String name) {
     SLLNode<LeaderboardPlayer> node = this.leaderboardList.getHead();
@@ -46,6 +49,7 @@ public class Leaderboard {
     else 
       leaderboardList.addToTail(new LeaderboardPlayer(name, score));
     leaderboardList.sort();
+    this.saveFile();
   }
 
   public void saveFile() {
