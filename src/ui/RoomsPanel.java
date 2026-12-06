@@ -3,10 +3,9 @@ package ui;
 import DS.SLL;
 import DS.SLLNode;
 import DS.Graph;
-import Player.Inventory;
-import Player.Player;
+import game.CastleGame;
+import game.InvalidActionException;
 import objects.CurrentRoom;
-import objects.Action;
 import objects.ClosedDoor;
 import objects.Item;
 import utils.KeyHandler;
@@ -16,8 +15,7 @@ import utils.KEYS;
 public class RoomsPanel implements Widget{
   private Term terminal;
   private KeyHandler kh;
-  private Player player;
-  private Inventory inventory;
+  private CastleGame game;
   private SLL<Item> items;
   private Rect RoomsRect;
   private Window RoomsWin;
@@ -27,18 +25,17 @@ public class RoomsPanel implements Widget{
   private CurrentRoom currentRoom;
   private int roomsAmount;
 
-  public RoomsPanel(Term terminal, KeyHandler kh, Player player, CurrentRoom currentRoom, SLL<Item> items) {
-    this.items = items;
+  public RoomsPanel(Term terminal, KeyHandler kh, CastleGame game) {
+    this.game = game;
+    this.items = game.getItems();
     this.terminal = terminal;
     this.kh = kh;
-    this.currentRoom = currentRoom;
+    this.currentRoom = game.getCurrentRoom();
     this.w = terminal.getWidth()*4/10;
-    this.h = terminal.getHeight();
+    this.h = terminal.getHeight()-1;
     this.idx = 0;
-    this.player = player;
     this.RoomsRect = new Rect(w*3/4 , 0, w, h);
     this.RoomsWin = new Window(this.RoomsRect, winColor);
-    this.inventory = player.getInventory();
     this.focused = false;
     this.winColor.setBrightness(0.6f);
     this.focusedItemColor.setBrightness(0.6f);
@@ -47,15 +44,17 @@ public class RoomsPanel implements Widget{
 
   @Override
   public void draw() {
+    refreshCounts();
+    if (idx >= roomsAmount)
+      idx = 0;
     this.RoomsWin.drawBg();
     this.RoomsWin.refresh();
     int i;
-    int pageMax = (this.h-4)/4;
+    int pageMax = Math.max(1, (this.h-4)/4);
     int currentPage = idx/ pageMax;
-    int pageAmount = (roomsAmount-1)/pageMax;
+    int pageAmount = Math.max(0, (roomsAmount-1)/pageMax);
     int itemsSt = currentPage*pageMax;
     int itemsEnd = Math.min(itemsSt+pageMax, roomsAmount);
-    int y = 0;
 
     for (i=itemsSt; i<itemsEnd; i++) {
       drawBox(i, itemsSt);
@@ -69,6 +68,10 @@ public class RoomsPanel implements Widget{
   public void update(int k) throws Exception {
     KEYS key = KEYS.fromCode(k);
     if (!this.focused) return;
+    refreshCounts();
+    if (roomsAmount == 0) return;
+    if (idx >= roomsAmount)
+      idx = 0;
     switch (key) {
       case KEYS.UP:
         idx = --idx < 0 ? roomsAmount-1 : idx;
@@ -81,37 +84,34 @@ public class RoomsPanel implements Widget{
 
         if (idx < openCount) {
           Graph target = currentRoom.seeOpenRooms().get(idx);
-          if (target.equals(player.getExit())) {
-            if (player.getMissions().getSize() == 1) {
-              player.addAction(new Action(Action.TYPE.MOVE, currentRoom));
-              enterRoom(target);
-            } else {
-              Popup popup = new Popup(terminal, kh, "First You Should "+player.getMissions().getFront().data, "OK", Theme.FOCUSED);
-              this.setFocus(false);
-              this.draw();
-              popup.loop();
-              this.setFocus(true);
-              this.draw();
-            }
-          } else {
-            enterRoom(target);
+          try {
+            game.move(target.toString());
+            idx = 0;
+            refreshCounts();
+          } catch (InvalidActionException e) {
+            message(e.getMessage());
           }
         } else {
           ClosedDoor closed = currentRoom.seeClosedRooms().get(idx - openCount);
           Graph target = closed.getRoom();
-          if (inventory.has(closed.getKey())) {
-            Popup popup = new Popup(terminal, kh, "Are you sure to open " + target.toString(), "No", "Yes", Theme.RED, Theme.GREEN);
-            this.setFocus(false);
-            this.draw();
-            popup.loop();
-            this.setFocus(true);
-            this.draw();
-            if (popup.getAnswer() == 1) {
-              player.addAction(new Action(Action.TYPE.UNLOCK, currentRoom, closed.getKey()));
-              currentRoom.openDoor(closed, inventory.getItems());
-              player.decreaseMoves();
-              inventory.delete(closed.getKey());
+          Item needed = findItemById(closed.getKey().getId());
+          String keyName = needed != null ? needed.getName() : closed.getKey().getId();
+
+          if (game.getInventory().has(closed.getKey())) {
+            int answer = ask("Use " + keyName + " (" + closed.getKey().getId()
+                + ") to unlock the door to " + target + "?");
+            if (answer == 1) {
+              try {
+                game.useItem(closed.getKey().getId(), target.toString());
+                idx = 0;
+                refreshCounts();
+              } catch (InvalidActionException e) {
+                message(e.getMessage());
+              }
             }
+          } else {
+            message("You need " + keyName + " (" + closed.getKey().getId()
+                + ") to unlock the door to " + target + ".");
           }
         }
         break;
@@ -119,7 +119,7 @@ public class RoomsPanel implements Widget{
       case null:
         if (k == 'c') {
           try {
-            ItemsPanel ip = new ItemsPanel(terminal, kh, player, currentRoom);
+            ItemsPanel ip = new ItemsPanel(terminal, kh, game);
             this.setFocus(false);
             this.draw();
             ip.loop();
@@ -139,13 +139,20 @@ public class RoomsPanel implements Widget{
   public void drawBox(int i, int itemsSt) {
     int slot = i-itemsSt;
     int openN = this.currentRoom.seeOpenRooms().size();
+    int closedN = this.currentRoom.seeClosedRooms().size();
+    if (i < 0 || i >= openN + closedN)
+      return;
+
     Color color = i==this.idx ? focusedItemColor : winColor;
     Graph room;
     String door, requirement = "";
     if (i >= openN) {
-      room = currentRoom.seeClosedRooms().get(i-openN).getRoom();
+      ClosedDoor closed = currentRoom.seeClosedRooms().get(i-openN);
+      if (closed == null)
+        return;
+      room = closed.getRoom();
       door = room.toString();
-      Item item = currentRoom.seeClosedRooms().get(i-openN).getKey();
+      Item item = closed.getKey();
       SLLNode<Item> n = items.getHead();
       while (n != null) {
         if (n.info.getId().equals(item.getId())) {
@@ -156,13 +163,15 @@ public class RoomsPanel implements Widget{
       }
       requirement = "Requires "+item.getName()+" ("+item.getId()+")";
       color = new Color(Theme.RED);
-      if (inventory.has(currentRoom.seeClosedRooms().get(i-openN).getKey()))
+      if (game.getInventory().has(closed.getKey()))
         color = new Color(Theme.YELLOW);
       if (i != this.idx)
         color.setBrightness(0.6f);
     }
     else {
       room = currentRoom.seeOpenRooms().get(i);
+      if (room == null)
+        return;
       door = room.toString();
     }   
     int x = (this.w - door.length())/2-2;
@@ -197,10 +206,42 @@ public class RoomsPanel implements Widget{
     }
   }
 
-  private void enterRoom(Graph target) {
-    currentRoom.move(target);
-    player.decreaseMoves();
-    idx = 0;
-    roomsAmount = currentRoom.seeOpenRooms().size() + currentRoom.seeClosedRooms().size();
+  private void refreshCounts() {
+    this.roomsAmount = currentRoom.seeOpenRooms().size() + currentRoom.seeClosedRooms().size();
+  }
+
+  private Item findItemById(String id) {
+    SLLNode<Item> node = items.getHead();
+    while (node != null) {
+      if (node.info.getId().equals(id))
+        return node.info;
+      node = node.next;
+    }
+    return null;
+  }
+
+  private void message(String text) {
+    Popup popup = new Popup(terminal, kh, text, "OK", new Color(Theme.FOCUSED));
+    try {
+      this.setFocus(false);
+      this.draw();
+      popup.loop();
+      this.setFocus(true);
+      this.draw();
+    } catch (Exception e) {
+    }
+  }
+
+  private int ask(String text) {
+    Popup popup = new Popup(terminal, kh, text, "No", "Yes", new Color(Theme.RED), new Color(Theme.GREEN));
+    try {
+      this.setFocus(false);
+      this.draw();
+      popup.loop();
+      this.setFocus(true);
+      this.draw();
+    } catch (Exception e) {
+    }
+    return popup.getAnswer();
   }
 }

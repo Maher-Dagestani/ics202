@@ -7,23 +7,18 @@ import utils.KEYS;
 
 import java.io.IOException;
 
-import DS.SLL;
-import DS.SLLNode;
-import Player.Player;
-import objects.CurrentRoom;
-import objects.Item;
-import leaderboard.*;
+import game.CastleGame;
+import game.InvalidActionException;
 
 public class UI {
   private Term terminal;
+  private CastleGame game;
   private KeyHandler kh;
-  private InventoryPanel inventoryPanel;
-  private Leaderboard leaderboard;
   private Color winColor;
   private int w, h;
   private Widget[] widgets;
   private int winIdx;
-  private SLL<Item> items;
+  private KeyBar keyBar;
 
   public UI(Term terminal) throws Exception {
     this.terminal = terminal;
@@ -36,19 +31,20 @@ public class UI {
     this.h = terminal.getHeight();
     this.winColor = new Color("#d4d4d4", "#1e1e1e");
     this.widgets = new Widget[4];
-    this.leaderboard = new Leaderboard();
+    this.keyBar = new KeyBar(terminal);
   }
-  public int loop(Player player, CurrentRoom currentRoom, SLL<Item> items) throws Exception {
-    this.items = items;
+
+  public int loop(CastleGame game) throws Exception {
+    this.game = game;
 
     Rect rect = new Rect(0, 0, w, h);
     Window win = new Window(rect , winColor);
 
-    this.widgets[0] = new InventoryPanel(this.terminal, player);
-    this.widgets[1] = new RoomsPanel(this.terminal, this.kh, player, currentRoom, items);
-    this.widgets[2] = new RoomInfo(this.terminal, player, currentRoom);
-    this.widgets[3] = new MissionsPanel(this.terminal, player, items);
-    LeaderboardPanel lbp = new LeaderboardPanel(terminal, kh, player, this.leaderboard);
+    this.widgets[0] = new InventoryPanel(this.terminal, game);
+    this.widgets[1] = new RoomsPanel(this.terminal, this.kh, game);
+    this.widgets[2] = new RoomInfo(this.terminal, game);
+    this.widgets[3] = new MissionsPanel(this.terminal, game);
+    LeaderboardPanel lbp = new LeaderboardPanel(terminal, kh, game.getLeaderboard());
     int k = -1;
     win.drawBg();
     win.refresh();
@@ -86,43 +82,81 @@ public class UI {
         setFocus(-1);
         currentWidget.draw();
         lbp.loop();
+      } else if (k == '?') {
+        HelpPanel help = new HelpPanel(terminal, kh);
+        setFocus(-1);
+        drawAll();
+        help.loop();
+        drawAll();
       } else if (k == 'u') {
-        if (player.getActions().isEmpty()) {
-          Popup no_undo_popup = new Popup(terminal, kh, "No Action to undo.", "OK", new Color(Theme.FOCUSED));
+        if (!game.canUndo()) {
+          Popup no_undo_popup = new Popup(terminal, kh, "Nothing to undo.", "OK", new Color(Theme.FOCUSED));
           setFocus(-1);
           currentWidget.draw();
           no_undo_popup.loop();
         } else {
-          Popup undo_popup = new Popup(terminal, kh, "Are you sure to undo "+player.getActions().peek(), "Cancel", "Yes", new Color(Theme.FOCUSED), new Color(Theme.RED));
+          Popup undo_popup = new Popup(terminal, kh, "Undo: "+game.peekUndo()+"? (costs 1 move)", "Cancel", "Yes", new Color(Theme.FOCUSED), new Color(Theme.RED));
           setFocus(-1);
           currentWidget.draw();
           undo_popup.loop();
-          int answer = undo_popup.getAnswer();
-          if (answer == 1) {
-            player.undo();
+          if (undo_popup.getAnswer() == 1) {
+            try {
+              game.undo();
+            } catch (InvalidActionException e) {
+              Popup error = new Popup(terminal, kh, e.getMessage(), "OK", new Color(Theme.FOCUSED));
+              error.loop();
+            }
           }
         }
-
       } else
         currentWidget.update(k);
 
-      if (player.getMoves() <= 0) {
-        running = false;
-        isWin = false;
-        leaderboard.addPlayer(player.getName(), player.getMoves());
-      } else if (player.getCurrentRoom().equals(player.getExit())) {
+      // The winning move ends the game immediately; losing needs a check too.
+      if (game.isWon()) {
         running = false;
         isWin = true;
-        leaderboard.addPlayer(player.getName(), player.getMoves());
+      } else if (game.isLost()) {
+        running = false;
+        isWin = false;
       }
 
     }
-    this.terminal.close();
-    return -1;
+    return endGame(isWin, game.getScore());
   }
 
-  public void endGame(boolean state) {
-    while 
+  public int endGame(boolean state, int score) throws IOException {
+    String text = state
+        ? "You escaped! Score: " + score
+        : "Game over, you ran out of moves.";
+    while (true) {
+      Popup esc_popup = new Popup(terminal, kh, text, "Exit", "New game", new Color(Theme.RED), new Color(Theme.FOCUSED));
+      setFocus(-1);
+      drawAll();
+      esc_popup.loop();
+      if (esc_popup.getAnswer() == 0) {
+        Popup popup = new Popup(terminal, kh, "Are you sure you want to quit?", "Cancel", "Yes", Theme.FOCUSED, Theme.RED);
+        setFocus(-1);
+        popup.loop();
+        if (popup.getAnswer() == 1){
+          this.terminal.close();
+          return 0;
+        } else {
+          drawAll();
+        }
+      } else if (esc_popup.getAnswer() == 1) {
+        return 1;
+      }
+    }
+  }
+
+  /** Show a plain message popup (used for castle loading errors). */
+  public void showMessage(String text) throws IOException {
+    String message = text == null ? "Invalid castle file." : text;
+    int max = Math.max(10, this.w - 10);
+    if (message.length() > max)
+      message = message.substring(0, max - 3) + "...";
+    Popup popup = new Popup(terminal, kh, message, "OK", new Color(Theme.FOCUSED));
+    popup.loop();
   }
 
   public String getFilename() throws Exception {
@@ -183,7 +217,7 @@ public class UI {
       k = this.kh.getKey();
       key = KEYS.fromCode(k);
       name.update(k);
-      if (key == KEYS.ENTER) {
+      if (key == KEYS.ENTER && name.getText().length() > 0) {
         this.terminal.setCursorVisiblity(false);
         return name.getText();
       }
@@ -199,7 +233,6 @@ public class UI {
     popup.loop();
     int answer = popup.getAnswer();
     if (answer == 1){
-      // return -1;
       this.terminal.close();
     } else {
       drawAll();
@@ -207,10 +240,12 @@ public class UI {
     }
     return -2;
   }
+
   public void drawAll() {
     for (int i=0; i<this.widgets.length; i++) {
       this.widgets[i].draw();
     }
+    this.keyBar.draw();
   }
 
   public void setFocus(int idx) {
@@ -220,8 +255,5 @@ public class UI {
       else 
         this.widgets[i].setFocus(true);
     }
-  }
-  public void update(int k) {
-
   }
 }

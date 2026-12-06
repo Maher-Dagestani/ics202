@@ -33,14 +33,11 @@ public class Queue<T> {
 
   public void addToHead(T element) {
     QNode<T> q = new QNode<>(element);
-    if (front != null) {
-      if (front.next != null) {
-        QNode<T> n = front;
-        front = q;
-        front.next = n;
-      }
-    }
+    q.next = front;
     front = q;
+    if (rear == null)
+      rear = q;
+    size++;
   }
 
   public int getSize() { return size; }

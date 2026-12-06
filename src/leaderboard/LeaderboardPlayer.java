@@ -18,8 +18,12 @@ public class LeaderboardPlayer implements Comparable<LeaderboardPlayer> {
     return this.name.equals(player.getName());
   }
 
+  /** Highest score first; equal scores are ordered alphabetically by name. */
   @Override 
   public int compareTo(LeaderboardPlayer player) {
-    return Integer.compare(player.getScore(), this.score);
+    int byScore = Integer.compare(player.getScore(), this.score);
+    if (byScore != 0)
+      return byScore;
+    return this.name.compareTo(player.getName());
   }
 }

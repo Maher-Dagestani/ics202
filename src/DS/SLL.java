@@ -183,8 +183,8 @@ public class SLL<T extends Comparable<T>> {
 
   public T get(T obj) {
     SLLNode<T> temp = head;
-    while (temp.next != null) {
-      if (temp.equals(obj)) return temp.info;
+    while (temp != null) {
+      if (temp.info.equals(obj)) return temp.info;
       temp = temp.next;
     }
     return null;
@@ -198,10 +198,13 @@ public class SLL<T extends Comparable<T>> {
     if (idx == 0) {
       e.next = head;
       head = e;
+      if (tail == null) tail = e;
+      size++;
       return true;
     } else if (idx == size()) {
       tail.next = e;
       tail = e;
+      size++;
       return true;
     } else {
       SLLNode<T> temp = head;
@@ -210,6 +213,7 @@ public class SLL<T extends Comparable<T>> {
         if (i == idx-1) {
           e.next = temp.next;
           temp.next = e;
+          size++;
           return true;
         }
         temp = temp.next;
@@ -224,35 +228,32 @@ public class SLL<T extends Comparable<T>> {
     if (idx < 0 || idx >= size() || isEmpty()) return false;
     if (idx == 0) {
       head = head.next;
-      return true;
+      if (head == null) tail = null;
     } else {
-      SLLNode<T> temp = head;
-      int i = 0;
-      while (temp.next != null) {
-        if (temp.next.next == null) tail = temp.next;
-        if (i == idx-1) {
-          temp.next = temp.next.next;
-          return true;
-        }
-        temp = temp.next;
-        i++;
+      SLLNode<T> prev = head;
+      for (int i = 0; i < idx-1; i++) {
+        prev = prev.next;
       }
+      prev.next = prev.next.next;
+      if (prev.next == null) tail = prev;
     }
-    return false;
+    size--;
+    return true;
   }
 
   
 
   public boolean equals(SLL<T> list) {
-    SLLNode<T> a = list.head;
-    SLLNode<T> b = head;
+    if (list == null || size() != list.size()) return false;
+    SLLNode<T> a = head;
+    SLLNode<T> b = list.head;
 
-    while (a.next != null && b.next != null) {
-      if (a.info != b.info) return false;
+    while (a != null && b != null) {
+      if (!a.info.equals(b.info)) return false;
       a = a.next;
       b = b.next;
     }
-    return a.next == b.next;
+    return a == null && b == null;
   }
 
   public Object[] findMiddle() {
@@ -301,6 +302,15 @@ public class SLL<T extends Comparable<T>> {
 
   public void sort() {
     this.head = sortHelper(this.head);
+    // keep tail consistent after re-linking
+    SLLNode<T> node = this.head;
+    if (node == null) {
+      this.tail = null;
+      return;
+    }
+    while (node.next != null)
+      node = node.next;
+    this.tail = node;
   }
 
   public SLLNode<T> sortHelper(SLLNode<T> node) {

@@ -24,33 +24,58 @@ public class FileHandler {
   private File file;
   private String filename;
   private Queue<String> tokens;
+  private Queue<Integer> lines;
+  private int lastLine;
 
   public FileHandler(String filename) {
+    this(filename, true);
+  }
+
+  public FileHandler(String filename, boolean printError) {
     this.file = new File(filename);
     this.filename = filename;
     this.tokens = new Queue<>();
+    this.lines = new Queue<>();
+    this.lastLine = 0;
 
     try (Scanner reader = new Scanner(this.file)) {
+      int lineNumber = 0;
       while (reader.hasNextLine()) {
         String line = reader.nextLine();
+        lineNumber++;
+        String stripped = line.strip();
+        if (stripped.isEmpty() || stripped.startsWith("#"))
+          continue;
         int st = 0;
         int end = line.indexOf(',');
         while (end != -1) {
           String token = line.substring(st, end);
           tokens.enqueue(token.strip());
+          lines.enqueue(lineNumber);
           st = end + 1;
           end = line.indexOf(',', st);
         }
         tokens.enqueue(line.substring(st, line.length()).strip());
+        lines.enqueue(lineNumber);
 
       }
     } catch (FileNotFoundException e) {
-      System.out.printf("File (%s) not found.\n", filename);
+      if (printError)
+        System.out.printf("File (%s) not found.\n", filename);
     }
   }
 
-  public String next() { return tokens.dequeue(); }
+  public String next() {
+    Integer line = lines.dequeue();
+    lastLine = line == null ? 0 : line;
+    return tokens.dequeue();
+  }
   public String peek() { return tokens.peek(); }
+  public int peekLine() {
+    Integer line = lines.peek();
+    return line == null ? -1 : line;
+  }
+  public int getLine() { return lastLine; }
   public boolean hasNext() { return !tokens.isEmpty(); }
   public boolean isFileEmpty() { return file.length() == 0; }
   public static boolean isFileExist(String file) {

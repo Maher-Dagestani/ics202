@@ -1,19 +1,13 @@
 package ui;
 
-import DS.SLL;
 import DS.SLLNode;
-import DS.Graph;
-import Player.Inventory;
-import Player.Player;
+import game.CastleGame;
 import objects.CurrentRoom;
-import objects.ClosedDoor;
 import objects.Item;
-import utils.KEYS;
 import utils.Term;
 
 public class RoomInfo implements Widget{
-  private Player player;
-  private Inventory inventory;
+  private CastleGame game;
   private Rect RoomInfoRect;
   private Window RoomInfoWin;
   private Color winColor = new Color(Theme.WIN), focusedItemColor = new Color(Theme.GREY), orangeColor = new Color(Theme.ORANGE);
@@ -21,9 +15,9 @@ public class RoomInfo implements Widget{
   private boolean focused;
   private CurrentRoom currentRoom;
 
-  public RoomInfo(Term terminal, Player player, CurrentRoom currentRoom) {
-    this.player = player;
-    this.currentRoom = currentRoom;
+  public RoomInfo(Term terminal, CastleGame game) {
+    this.game = game;
+    this.currentRoom = game.getCurrentRoom();
     this.w = terminal.getWidth()*3/10;
     this.h = terminal.getHeight();
     this.RoomInfoRect = new Rect(w*7/3+1 , 0, w, h/2);
@@ -61,7 +55,7 @@ public class RoomInfo implements Widget{
       items = sb.toString();
     }
     this.RoomInfoWin.drawBg();
-    String[] texts = {"Moves left\t"+String.valueOf(player.getMoves()), "Current Room\t"+currentRoom.SeeRoom().toString(), "Items in the Room  "};
+    String[] texts = {"Moves left\t"+String.valueOf(game.getMoves()), "Current Room\t"+currentRoom.SeeRoom().toString(), "Items in the Room  "};
     Rect rect = new Rect(0, 0, 1, 1);
     for (int i=0; i<texts.length; i++) {
       rect = new Rect(2, 2+(i*4), w-4, 3);

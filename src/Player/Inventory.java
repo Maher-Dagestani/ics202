@@ -18,8 +18,11 @@ public class Inventory {
   }
 
   public boolean delete(Item item) {
-    size--;
-    return items.delete(item);
+    if (items.delete(item)) {
+      size--;
+      return true;
+    }
+    return false;
   }
 
   public int getSize() { return size; }

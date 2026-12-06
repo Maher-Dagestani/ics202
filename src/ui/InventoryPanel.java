@@ -1,15 +1,11 @@
 package ui;
 
-import DS.SLL;
-import DS.SLLNode;
 import Player.Inventory;
-import Player.Player;
-import objects.Item;
+import game.CastleGame;
 import utils.KEYS;
 import utils.Term;
 
 public class InventoryPanel implements Widget{
-  private Player player;
   private Inventory inventory;
   private Rect InventoryRect;
   private Window InventoryWin;
@@ -17,14 +13,13 @@ public class InventoryPanel implements Widget{
   private int w, h, idx;
   private boolean focused;
 
-  public InventoryPanel(Term terminal, Player player) {
+  public InventoryPanel(Term terminal, CastleGame game) {
     this.w = terminal.getWidth()*3/10;
-    this.h = terminal.getHeight();
+    this.h = terminal.getHeight()-1;
     this.idx = 0;
-    this.player = player;
     this.InventoryRect = new Rect(0, 0, w, h);
     this.InventoryWin = new Window(this.InventoryRect, winColor);
-    this.inventory = player.getInventory();
+    this.inventory = game.getInventory();
     this.focused = false;
     this.winColor.setBrightness(0.6f);
     this.focusedItemColor.setBrightness(0.6f);
@@ -32,11 +27,14 @@ public class InventoryPanel implements Widget{
 
   @Override
   public void draw() {
+    if (this.inventory.getSize() == 0)
+      this.idx = 0;
+    else if (this.idx >= this.inventory.getSize())
+      this.idx = this.inventory.getSize() - 1;
     this.InventoryWin.drawBg();
     this.InventoryWin.refresh();
     if (this.inventory.getSize() > 0) {
-      SLLNode<Item> node = this.inventory.getItems().getHead();
-      int pageMax = (this.h-4)/4;
+      int pageMax = Math.max(1, (this.h-4)/4);
       int currentPage = idx/ pageMax;
       int pageAmount = (this.inventory.getSize()-1)/pageMax;
       int itemsSt = currentPage*pageMax;
@@ -66,6 +64,12 @@ public class InventoryPanel implements Widget{
   public void update(int k) throws Exception {
     KEYS key = KEYS.fromCode(k);
     if (key == null || !this.focused) return;
+    if (inventory.getSize() == 0) {
+      idx = 0;
+      return;
+    }
+    if (idx >= inventory.getSize())
+      idx = 0;
     switch (key) {
       case KEYS.UP:
         idx = --idx < 0 ? inventory.getSize()-1 : idx;
@@ -73,8 +77,6 @@ public class InventoryPanel implements Widget{
       case KEYS.DOWN:
         idx = ++idx >= inventory.getSize() ? 0 : idx;
         break;
-      case KEYS.ENTER:
-        player.getInventory().add(new Item(String.valueOf(player.getInventory().getSize()), "Item #"+String.valueOf(player.getInventory().getSize())));
       default:
         break;
     }

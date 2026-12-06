@@ -7,10 +7,15 @@ import utils.FileHandler;
 public class Leaderboard {
   private SLL<LeaderboardPlayer> leaderboardList;
   private FileHandler leaderboard;
-  private String filename = "leaderboard.txt";
+  private String filename;
 
   public Leaderboard() {
-    this.leaderboard = new FileHandler("leaderboard.txt");
+    this("leaderboard.txt");
+  }
+
+  public Leaderboard(String filename) {
+    this.filename = filename;
+    this.leaderboard = new FileHandler(filename, false);
     this.leaderboardList = new SLL<>();
     if (!FileHandler.isFileExist(filename)) 
       this.leaderboard.write("", false);
@@ -32,22 +37,9 @@ public class Leaderboard {
   
   public SLL<LeaderboardPlayer> getLeaderboard() { return leaderboardList; }
 
-  public LeaderboardPlayer getPlayer(String name) {
-    SLLNode<LeaderboardPlayer> node = this.leaderboardList.getHead();
-    while (node != null) {
-      if (node.info.getName().equals(name)) return node.info;
-      node = node.next;
-    }
-    return null;
-  }
-
+  /** Record one escape. The same name may appear more than once. */
   public void addPlayer(String name, int score) {
-    LeaderboardPlayer player = getPlayer(name);
-    System.out.println(player);
-    if (player != null)
-      player.setScore(score);
-    else 
-      leaderboardList.addToTail(new LeaderboardPlayer(name, score));
+    leaderboardList.addToTail(new LeaderboardPlayer(name, score));
     leaderboardList.sort();
     this.saveFile();
   }

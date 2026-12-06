@@ -3,12 +3,8 @@ package ui;
 import java.io.IOException;
 
 import DS.SLL;
-import DS.SLLNode;
-import Player.Inventory;
-import Player.Mission;
-import Player.Player;
-import objects.Action;
-import objects.CurrentRoom;
+import game.CastleGame;
+import game.InvalidActionException;
 import objects.Item;
 import utils.KEYS;
 import utils.KeyHandler;
@@ -16,8 +12,7 @@ import utils.Term;
 
 public class ItemsPanel {
   private Rect ItemsPanelRect;
-  private CurrentRoom currentRoom;
-  private Player player;
+  private CastleGame game;
   private Term terminal;
   private KeyHandler kh;
   private SLL<Item> items; 
@@ -26,10 +21,9 @@ public class ItemsPanel {
   private int w, h, idx;
   private boolean focused;
 
-  public ItemsPanel(Term terminal, KeyHandler kh, Player player, CurrentRoom currentRoom) {
-    this.items = currentRoom.SeeRoom().seeItemsInRoom();
-    this.currentRoom = currentRoom;
-    this.player = player;
+  public ItemsPanel(Term terminal, KeyHandler kh, CastleGame game) {
+    this.items = game.getCurrentRoom().SeeRoom().seeItemsInRoom();
+    this.game = game;
     this.kh = kh;
     this.terminal = terminal;
     this.w = terminal.getWidth()*3/10;
@@ -47,8 +41,6 @@ public class ItemsPanel {
       draw();
 
       k = kh.getKey();
-      KEYS key = KEYS.fromCode(k);
-
       int res = update(k);
       if (res == -1)
         running = false;
@@ -59,7 +51,7 @@ public class ItemsPanel {
     this.ItemsPanelWin.drawBg();
     this.ItemsPanelWin.refresh();
     if (this.items.size() > 0) {
-      int pageMax = (this.h-4)/4;
+      int pageMax = Math.max(1, (this.h-4)/4);
       int currentPage = idx/ pageMax;
       int pageAmount = (this.items.getSize()-1)/pageMax;
       int itemsSt = currentPage*pageMax;
@@ -98,41 +90,14 @@ public class ItemsPanel {
         return -1;
       case KEYS.ENTER:
         if (items.size() > 0) {
-          Mission mission = player.getMissions().getFront().data;
-          if (mission.getItem().getId().equals(items.get(idx).getId()) || !player.MissionsHas(items.get(idx))) {
-            Popup popup = new Popup(terminal, kh, "Are you sure to collect ("+items.get(idx).getName()+") ?", "No", "Yes", new Color(Theme.RED), new Color(Theme.GREEN));
+          Item item = items.get(idx);
+          int answer = ask("Collect the " + item.getName() + " (" + item.getId() + ")?");
+          if (answer == 1) {
             try {
-              setFocus(false);
-              draw();
-              popup.loop();
-              setFocus(true);
-              draw();
-              if (popup.getAnswer() == 1) {
-                player.addAction(new Action(Action.TYPE.COLLECT, currentRoom, items.get(idx)));
-                player.collectItem(items.get(idx));
-                if (player.MissionsHas(items.get(idx))) {
-                  player.getMissions().dequeue();
-                }
-                currentRoom.SeeRoom().takeItem(items.get(idx));
-                return -1;
-              }
-            } catch (IOException e) {
-            }
-          } else {
-            Popup popup = new Popup(terminal, kh, "To collect ("+items.get(idx).getName()+") you have to "+mission, "OK", new Color(Theme.FOCUSED));
-            try {
-              setFocus(false);
-              draw();
-              popup.loop();
-              setFocus(true);
-              draw();
-              if (popup.getAnswer() == 1) {
-                player.collectItem(items.get(idx));
-                currentRoom.SeeRoom().takeItem(items.get(idx));
-                // items.delete(idx);
-                return -1;
-              }
-            } catch (IOException e) {
+              game.collect(item.getId());
+              return -1;
+            } catch (InvalidActionException e) {
+              message(e.getMessage());
             }
           }
         }
@@ -142,7 +107,34 @@ public class ItemsPanel {
     }
     return -2;
   }
-  
+
+  /** Show an OK message without changing focus permanently. */
+  private void message(String text) {
+    Popup popup = new Popup(terminal, kh, text, "OK", new Color(Theme.FOCUSED));
+    try {
+      setFocus(false);
+      draw();
+      popup.loop();
+      setFocus(true);
+      draw();
+    } catch (IOException e) {
+    }
+  }
+
+  /** Ask a yes/no question; returns 1 for yes. */
+  private int ask(String text) {
+    Popup popup = new Popup(terminal, kh, text, "No", "Yes", new Color(Theme.RED), new Color(Theme.GREEN));
+    try {
+      setFocus(false);
+      draw();
+      popup.loop();
+      setFocus(true);
+      draw();
+    } catch (IOException e) {
+    }
+    return popup.getAnswer();
+  }
+
   public void setFocus(boolean x) { 
     this.focused = x;
     if (focused) {
