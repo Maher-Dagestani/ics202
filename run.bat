@@ -1,16 +1,27 @@
 @echo off
+setlocal
+
 cd /d "%~dp0"
 
+echo Compiling...
 if exist out rmdir /s /q out
 mkdir out
 
 dir /s /b src\*.java > sources.txt
 javac -cp "lib\*" -d out @sources.txt
-if errorlevel 1 (
-    echo Compilation failed.
+set COMPILE_RESULT=%ERRORLEVEL%
+del sources.txt
+
+if not "%COMPILE_RESULT%"=="0" (
+    echo.
+    echo Compilation failed. Fix the errors above and try again.
     pause
     exit /b 1
 )
 
-java -cp "out;lib\*" Main
+echo Starting...
+java -Djline.terminal=jansi -cp "out;lib\*" Main
+
+echo.
 pause
+endlocal

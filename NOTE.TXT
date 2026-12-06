@@ -5,7 +5,8 @@ javac -cp "lib/*" -d out $(find src -name "*.java")
 java -cp "out:lib/*" Main
 
 On windows:
-javac -cp "lib/*" -d out (Get-ChildItem -Recurse -Filter *.java src | ForEach-Object { $_.FullName })
-java -cp "out;lib/*" Main
+javac -cp "lib\*" -d out @sources.txt
+java -Djline.terminal=jansi -cp "out;lib\*" Main
+
 
 or run run.bat
